@@ -3,8 +3,8 @@ name: Build EUROPA Android APK
 on:
   workflow_dispatch:
   push:
-    paths:
-      - '**'
+    branches:
+      - main
 
 permissions:
   contents: read
@@ -20,15 +20,19 @@ jobs:
       - name: Extract EUROPA project
         run: |
           ARCHIVE=$(find . -maxdepth 1 -type f -name '*.zip' | head -n 1)
-          if [ -z "$ARCHIVE" ]; then
-            echo "Project ZIP not found"
-            exit 1
-          fi
+          test -n "$ARCHIVE"
+
           mkdir unpacked
           unzip -q "$ARCHIVE" -d unpacked
-          cp -a unpacked/EUROPA_Android/. .
-          test -f settings.gradle
-          test -f app/build.gradle
+
+          PROJECT="unpacked/EUROPA_Android"
+
+          test -d "$PROJECT/app"
+
+          cp -a "$PROJECT/app" .
+          cp "$PROJECT/settings.gradle" .
+          cp "$PROJECT/build.gradle" .
+          cp "$PROJECT/gradle.properties" .
 
       - name: Set up Java
         uses: actions/setup-java@v4
